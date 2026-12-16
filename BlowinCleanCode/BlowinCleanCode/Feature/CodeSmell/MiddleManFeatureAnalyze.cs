@@ -1,5 +1,6 @@
 ﻿using System.Collections.Immutable;
 using System.Linq;
+using System.Threading;
 using BlowinCleanCode.Extension;
 using BlowinCleanCode.Extension.SymbolExtension;
 using BlowinCleanCode.Extension.SyntaxExtension;
@@ -81,7 +82,7 @@ namespace BlowinCleanCode.Feature.CodeSmell
                 if (firstNode == null)
                     continue;
 
-                if (!IsAdapterCall(firstNode, typeField, context))
+                if (!IsAdapterCall(firstNode, typeField, SemanticModelOf(methodDeclarationSyntax, context), context.CancellationToken))
                     return false;
 
                 hasAnyCall = true;
@@ -90,7 +91,21 @@ namespace BlowinCleanCode.Feature.CodeSmell
             return hasAnyCall;
         }
 
-        private static bool IsAdapterCall(SyntaxNode node, ISymbol typeField, SyntaxNodeAnalysisContext context)
+        /// <summary>
+        /// The semantic model of the file that declares <paramref name="method"/>. A method of a partial
+        /// type can be declared in another file than the analyzed type declaration, and the semantic
+        /// model of the context only knows the nodes of its own file.
+        /// </summary>
+        private static SemanticModel SemanticModelOf(MethodDeclarationSyntax method, SyntaxNodeAnalysisContext context)
+        {
+            var semanticModel = context.SemanticModel;
+            if (method.SyntaxTree == semanticModel.SyntaxTree)
+                return semanticModel;
+
+            return semanticModel.Compilation.GetSemanticModel(method.SyntaxTree);
+        }
+
+        private static bool IsAdapterCall(SyntaxNode node, ISymbol typeField, SemanticModel semanticModel, CancellationToken cancellationToken)
         {
             // if not simple call, like this: obj.Run();
             if (!node.Is<InvocationExpressionSyntax>(out var invocationExpressionSyntax) ||
@@ -100,7 +115,7 @@ namespace BlowinCleanCode.Feature.CodeSmell
                 return false;
             }
 
-            var field = context.SemanticModel.GetSymbolInfo(identifierNameSyntax, context.CancellationToken).Symbol;
+            var field = semanticModel.GetSymbolInfo(identifierNameSyntax, cancellationToken).Symbol;
             if (field == null)
                 return false;
 

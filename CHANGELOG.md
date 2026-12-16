@@ -6,6 +6,10 @@
 - Negative boolean naming ([#106](https://github.com/blowin/BlowinCleanCode/issues/106))
 - Consistent return in switch sections ([#94](https://github.com/blowin/BlowinCleanCode/issues/94))
 
+### Bug fixes:
+
+- Middle man no longer crashes (AD0001) on a partial type whose methods are declared in several files ([commit](https://github.com/blowin/BlowinCleanCode/commit/5b11f6e7a8ef5cc7311cbf5323644b224ebada82))
+
 ### Improvements:
 
 - Analyzer options: every threshold can now be redefined through `.editorconfig`, for example

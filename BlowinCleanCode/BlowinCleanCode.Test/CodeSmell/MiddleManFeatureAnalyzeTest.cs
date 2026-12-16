@@ -574,4 +574,88 @@ public class MiddleManFeatureAnalyzeTest
     {
         await VerifyCS.VerifyAnalyzerAsync(test);
     }
+
+    private const string PartialTypeWithField = @"
+    namespace ConsoleApplication1
+    {
+        interface IFormatter
+        {
+            string Format();
+            string Trim();
+        }
+
+        partial class {|#0:Formatter|}
+        {
+            private readonly IFormatter _formatter;
+
+            public Formatter(IFormatter formatter)
+            {
+                _formatter = formatter;
+            }
+        }
+    }";
+
+    [Fact]
+    public async Task Partial_type_that_delegates_in_another_file_is_reported_in_every_part()
+    {
+        var test = new VerifyCS.Test
+        {
+            TestState =
+            {
+                Sources =
+                {
+                    PartialTypeWithField,
+                    @"
+    namespace ConsoleApplication1
+    {
+        partial class {|#1:Formatter|}
+        {
+            public string Format()
+            {
+                return _formatter.Format();
+            }
+        }
+    }",
+                },
+            },
+        };
+        test.ExpectedDiagnostics.Add(VerifyCS.Diagnostic(Constant.Id.MiddleMan).WithLocation(0).WithArguments("Formatter", "_formatter"));
+        test.ExpectedDiagnostics.Add(VerifyCS.Diagnostic(Constant.Id.MiddleMan).WithLocation(1).WithArguments("Formatter", "_formatter"));
+
+        await test.RunAsync();
+    }
+
+    [Fact]
+    public async Task Partial_type_that_does_more_in_another_file_is_not_reported()
+    {
+        var test = new VerifyCS.Test
+        {
+            TestState =
+            {
+                Sources =
+                {
+                    PartialTypeWithField.Replace("{|#0:Formatter|}", "Formatter"),
+                    @"
+    namespace ConsoleApplication1
+    {
+        partial class Formatter
+        {
+            public string Format()
+            {
+                return _formatter.Format();
+            }
+
+            public string FormatTrimmed()
+            {
+                var formatted = _formatter.Format();
+                return formatted.Trim();
+            }
+        }
+    }",
+                },
+            },
+        };
+
+        await test.RunAsync();
+    }
 }
