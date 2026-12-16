@@ -11,6 +11,8 @@
 - Analyzer options: every threshold can now be redefined through `.editorconfig`, for example
   `bcc.BCC4006.max_return_statement = 6`. The full option table is in
   [README.md](README.md#configuring-the-thresholds).
+- Magic value: the values that are not reported (`0`, `1` and `-1` by default) can be replaced with
+  `bcc.BCC4002.ignored_values` ([commit](https://github.com/blowin/BlowinCleanCode/commit/00fe10a0b2be245bfeaa0a70309d05352f30ee19))
 
 ## [2.6.0] - 2022-08-20
 
