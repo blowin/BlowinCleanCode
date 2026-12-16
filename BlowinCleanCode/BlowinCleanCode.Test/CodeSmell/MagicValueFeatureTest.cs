@@ -912,6 +912,27 @@ public class MagicValueFeatureTest
             }
         }
     }")]
+    [InlineData(@"
+    using System;
+
+    namespace ConsoleApplication1
+    {
+        class Test
+        {
+            public int Run(int value)
+            {
+                int result;
+                if (value > 0)
+                    result = Calculate(value, value);
+                else
+                    result = 0;
+
+                return result;
+            }
+
+            private int Calculate(int a, int b) => a + b;
+        }
+    }")]
     public async Task Valid(string test)
     {
         await VerifyCS.VerifyAnalyzerAsync(test);
@@ -1163,6 +1184,23 @@ public class MagicValueFeatureTest
             }
         }
     }", "\"admin\"")]
+    [InlineData(@"
+    using System;
+
+    namespace ConsoleApplication1
+    {
+        class Test
+        {
+            public int Run(int value)
+            {
+                int first, second = Sum(value, {|#0:42|});
+                first = second;
+                return first;
+            }
+
+            private int Sum(int a, int b) => a + b;
+        }
+    }", "42")]
     public async Task Invalid(string test, string argument)
     {
         var expected = VerifyCS.Diagnostic(Constant.Id.MagicValue).WithLocation(0).WithArguments(argument);
