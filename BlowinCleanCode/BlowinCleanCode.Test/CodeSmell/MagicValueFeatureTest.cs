@@ -1168,4 +1168,62 @@ public class MagicValueFeatureTest
         var expected = VerifyCS.Diagnostic(Constant.Id.MagicValue).WithLocation(0).WithArguments(argument);
         await VerifyCS.VerifyAnalyzerAsync(test, expected);
     }
+
+    private const string IgnoredValueSource = @"
+    namespace ConsoleApplication1
+    {
+        class Test
+        {
+            public int Run(int value)
+            {
+                return Sum(value, {|#0:VALUE|});
+            }
+
+            private int Sum(int a, int b) => a + b;
+        }
+    }";
+
+    [Theory]
+    [InlineData("1")]
+    [InlineData("0")]
+    [InlineData("-1")]
+    public async Task Default_ignored_values_are_not_reported(string value)
+    {
+        await VerifyCS.VerifyAnalyzerAsync(IgnoredValueSource.Replace("{|#0:VALUE|}", value));
+    }
+
+    [Theory]
+    [InlineData("1", "0, -1", "1")]
+    [InlineData("0", "", "0")]
+    [InlineData("-{|#0:1|}", "0, 1", "1")]
+    public async Task A_value_removed_from_ignored_values_is_reported(string value, string ignoredValues, string argument)
+    {
+        var source = IgnoredValueSource.Replace("{|#0:VALUE|}", value.Contains("{|#0:") ? value : "{|#0:" + value + "|}");
+        var editorConfig = "[*.cs]\n" + Constant.Option.MagicValueIgnoredValues + " = " + ignoredValues;
+        var expected = VerifyCS.Diagnostic(Constant.Id.MagicValue).WithLocation(0).WithArguments(argument);
+
+        await VerifyCS.VerifyAnalyzerAsync(source, editorConfig, expected);
+    }
+
+    [Theory]
+    [InlineData("18", "18")]
+    [InlineData("-18", "-18")]
+    [InlineData("0x10", "16")]
+    [InlineData("1_000", "1000")]
+    public async Task A_value_added_to_ignored_values_is_not_reported(string value, string ignoredValue)
+    {
+        var source = IgnoredValueSource.Replace("{|#0:VALUE|}", value);
+        var editorConfig = "[*.cs]\n" + Constant.Option.MagicValueIgnoredValues + " = 0, 1, -1, " + ignoredValue;
+
+        await VerifyCS.VerifyAnalyzerAsync(source, editorConfig);
+    }
+
+    [Fact]
+    public async Task An_added_value_is_reported_with_the_default_ignored_values()
+    {
+        var source = IgnoredValueSource.Replace("{|#0:VALUE|}", "{|#0:18|}");
+        var expected = VerifyCS.Diagnostic(Constant.Id.MagicValue).WithLocation(0).WithArguments("18");
+
+        await VerifyCS.VerifyAnalyzerAsync(source, expected);
+    }
 }

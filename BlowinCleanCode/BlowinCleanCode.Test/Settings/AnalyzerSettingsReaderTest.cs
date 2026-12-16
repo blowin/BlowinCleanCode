@@ -129,6 +129,19 @@ public class AnalyzerSettingsReaderTest
     }
 
     [Fact]
+    public void Magic_value_ignored_values_default_to_zero_one_and_minus_one()
+        => Reader().MagicValueIgnoredValues.Should().Equal("0", "1", "-1");
+
+    [Fact]
+    public void Magic_value_ignored_values_can_be_replaced()
+        => Reader((Constant.Option.MagicValueIgnoredValues, "0, 100, -1"))
+            .MagicValueIgnoredValues.Should().Equal("0", "100", "-1");
+
+    [Fact]
+    public void Magic_value_ignored_values_can_be_cleared()
+        => Reader((Constant.Option.MagicValueIgnoredValues, "")).MagicValueIgnoredValues.Should().BeEmpty();
+
+    [Fact]
     public void Without_a_syntax_tree_the_defaults_are_returned()
     {
         var provider = new FakeAnalyzerConfigOptionsProvider(new FakeAnalyzerConfigOptions(new Dictionary<string, string>()));

@@ -120,6 +120,7 @@ namespace BlowinCleanCode
             public const string HollowTypeNameFullMatchWords = Prefix + "." + Id.HollowTypeName + ".full_match_words";
             public const string HollowTypeNameSuffixWords = Prefix + "." + Id.HollowTypeName + ".suffix_words";
             public const string NegativeBooleanWords = Prefix + "." + Id.NegativeBooleanNaming + ".negative_words";
+            public const string MagicValueIgnoredValues = Prefix + "." + Id.MagicValue + ".ignored_values";
         }
     }
 }

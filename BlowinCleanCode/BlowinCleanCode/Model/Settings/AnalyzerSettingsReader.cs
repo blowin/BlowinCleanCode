@@ -128,6 +128,26 @@ namespace BlowinCleanCode.Model.Settings
             }
         }
 
+        /// <summary>
+        /// Values of non-string literals that are not magic values. A literal is compared by its value,
+        /// with the sign of a unary minus in front of it, so <c>0x10</c> matches <c>16</c> and <c>-1</c>
+        /// matches only <c>-1</c>.
+        /// <para>
+        /// Setting the option replaces the whole list, so <c>bcc.BCC4002.ignored_values =</c> (an empty
+        /// value) reports every non-string literal.
+        /// </para>
+        /// </summary>
+        public string[] MagicValueIgnoredValues
+        {
+            get
+            {
+                var values = ReadWords(Constant.Option.MagicValueIgnoredValues);
+                if (values == null)
+                    return Defaults.MagicValueIgnoredValues;
+                return values.ToArray();
+            }
+        }
+
         private static List<string> WordsOf((string Word, bool ValidateWhenFullMatch)[] dictionary, bool validateWhenFullMatch)
         {
             var result = new List<string>();

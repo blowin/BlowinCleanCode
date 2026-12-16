@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using BlowinCleanCode.Extension;
 using BlowinCleanCode.Feature.Base;
@@ -13,13 +14,6 @@ namespace BlowinCleanCode.Feature.CodeSmell.MagicValue
     {
         private static readonly MagicValueSkipCheckDescendantNodesVisitor MagicValueSkipCheckDescendantNodesVisitor =
             new MagicValueSkipCheckDescendantNodesVisitor();
-
-        private static readonly List<string> SkipLiteralValues = new List<string>
-        {
-            "0",
-            "1",
-            "-1",
-        };
 
         public override DiagnosticDescriptor DiagnosticDescriptor { get; } = new DiagnosticDescriptor(
             Constant.Id.MagicValue,
@@ -37,19 +31,20 @@ namespace BlowinCleanCode.Feature.CodeSmell.MagicValue
             if (MagicValueSkipCheckDescendantNodesVisitor.Visit(syntax))
                 return;
 
+            var ignoredValues = Settings.Resolve(context).MagicValueIgnoredValues;
             foreach (var literal in Literals(syntax, context))
             {
                 if (AnalyzerCommentSkipCheck.Skip(literal))
                     continue;
 
-                if (SkipLiteral(literal))
+                if (SkipLiteral(literal, ignoredValues))
                     continue;
 
                 ReportDiagnostic(context, literal.GetLocation(), literal.ToFullString());
             }
         }
 
-        private static bool SkipLiteral(LiteralExpressionSyntax node)
+        private static bool SkipLiteral(LiteralExpressionSyntax node, string[] ignoredValues)
         {
             switch (node.Kind())
             {
@@ -58,11 +53,29 @@ namespace BlowinCleanCode.Feature.CodeSmell.MagicValue
                 case SyntaxKind.NullLiteralExpression:
                     return true;
                 default:
-                    if (SkipLiteralValues.Contains(node.Token.ValueText ?? string.Empty))
-                        return true;
-
-                    return false;
+                    return IsIgnoredValue(SignedValueText(node), ignoredValues);
             }
+        }
+
+        /// <summary>
+        /// The value of the literal as the user writes it in the option: a unary minus in front of the
+        /// literal belongs to the value, so <c>-1</c> is "-1" and not "1".
+        /// </summary>
+        private static string SignedValueText(LiteralExpressionSyntax node)
+        {
+            var valueText = node.Token.ValueText ?? string.Empty;
+            return node.Parent.IsKind(SyntaxKind.UnaryMinusExpression) ? "-" + valueText : valueText;
+        }
+
+        private static bool IsIgnoredValue(string value, string[] ignoredValues)
+        {
+            foreach (var ignoredValue in ignoredValues)
+            {
+                if (string.Equals(ignoredValue, value, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+
+            return false;
         }
 
         private IEnumerable<LiteralExpressionSyntax> Literals(MethodDeclarationSyntax syntax, SyntaxNodeAnalysisContext syntaxNodeContext)

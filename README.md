@@ -164,7 +164,7 @@ encapsulation, `BCC2xxx` single responsibility, `BCC3xxx` good practice, `BCC4xx
 | --------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `BCC4000` | [Nested ternary operator](docs/code-smell/BCC4000-nested-ternary.md) | A ternary operator is nested inside another one. |
 | `BCC4001` | [Complex condition](docs/code-smell/BCC4001-complex-condition.md) | A condition (in `if`, `while`, variable declaration, `return` or argument) combines more than 4 boolean terms. |
-| `BCC4002` | [Magic value](docs/code-smell/BCC4002-magic-value.md) | An expression contains a literal other than `0`, `1`, `-1` or `null`. String literals inside a binary expression (a comparison or a concatenation) are ignored. |
+| `BCC4002` | [Magic value](docs/code-smell/BCC4002-magic-value.md) | An expression contains a literal other than `null` or one of the ignored values (`0`, `1` and `-1` by default, configurable). String literals inside a binary expression (a comparison or a concatenation) are ignored. |
 | `BCC4003` | [Preserve whole object](docs/code-smell/BCC4003-preserve-whole-object.md) | A call passes more than 2 members of the same object as separate arguments instead of the object itself. |
 | `BCC4004` | [Hollow type name](docs/code-smell/BCC4004-hollow-type-name.md) | A type name ends with `Helper`, `Util`, `Utils`, `Utility`, `Utilities`, `Info` or `Data`, or contains `Manager`. |
 | `BCC4005` | [Deeply nested](docs/code-smell/BCC4005-deeply-nested.md) | Statements are nested more than 3 levels deep. |
@@ -248,6 +248,7 @@ Rules of thumb:
 | `bcc.BCC4004.full_match_words`               | `Helper, Util, Utils, Utility, Utilities, Info, Data`  | `BCC4004` Hollow type name                      |
 | `bcc.BCC4004.suffix_words`                   | `Manager`                                             | `BCC4004` words rejected as a name suffix       |
 | `bcc.BCC4012.negative_words`                 | `Not, No, Dont, Disable, Invalid`                     | `BCC4012` Negative boolean name                 |
+| `bcc.BCC4002.ignored_values`                 | `0, 1, -1`                                            | `BCC4002` literal values that are not magic     |
 
 The same values are exposed in code as the defaults of
 [`AnalyzerSettings`](BlowinCleanCode/BlowinCleanCode/Model/Settings/AnalyzerSettings.cs).
