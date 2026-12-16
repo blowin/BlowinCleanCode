@@ -6,6 +6,10 @@
 - Negative boolean naming ([#106](https://github.com/blowin/BlowinCleanCode/issues/106))
 - Consistent return in switch sections ([#94](https://github.com/blowin/BlowinCleanCode/issues/94))
 
+### Bug fixes:
+
+- Long method and long lambda count the lines of a file with LF line endings correctly on Windows ([commit](https://github.com/blowin/BlowinCleanCode/commit/48f34c1f7852631c261dc5a1708fc954a80b0c2d))
+
 ### Improvements:
 
 - Analyzer options: every threshold can now be redefined through `.editorconfig`, for example

@@ -12,7 +12,9 @@ namespace BlowinCleanCode.Extension.SyntaxExtension
         {
             var bodyStr = TriviaRemover.Instance.Visit(self).ToString();
             var count = 0;
-            foreach (var stringSlice in bodyStr.SplitEnumerator(Environment.NewLine))
+            // Split on '\n' rather than Environment.NewLine: the source file decides its line endings, not the OS.
+            // A trailing '\r' of a CRLF line is whitespace and removed by Trim below.
+            foreach (var stringSlice in bodyStr.SplitEnumerator("\n", StringComparison.Ordinal))
             {
                 if (stringSlice.Trim().IsEmpty)
                     continue;
