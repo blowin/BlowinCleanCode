@@ -103,7 +103,12 @@ namespace BlowinCleanCode.Feature.CodeSmell.MagicValue
 
             foreach (var variableDeclaratorSyntax in node.Declaration.Variables)
             {
-                var literals = variableDeclaratorSyntax.Initializer.Value
+                // A local declared without a value, such as 'int result;', has no initializer.
+                var initializer = variableDeclaratorSyntax.Initializer;
+                if (initializer == null)
+                    continue;
+
+                var literals = initializer.Value
                     .DescendantNodesAndSelf(n => !(n is InvocationExpressionSyntax))
                     .OfType<InvocationExpressionSyntax>()
                     .SelectMany(n => VisitInvocationExpression(n));

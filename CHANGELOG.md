@@ -6,6 +6,10 @@
 - Negative boolean naming ([#106](https://github.com/blowin/BlowinCleanCode/issues/106))
 - Consistent return in switch sections ([#94](https://github.com/blowin/BlowinCleanCode/issues/94))
 
+### Bug fixes:
+
+- Magic value no longer crashes (AD0001) on a local declared without a value, such as `int result;` ([commit](https://github.com/blowin/BlowinCleanCode/commit/af7d966305139e50b2e7b8fec8f10582c289cdb4))
+
 ### Improvements:
 
 - Analyzer options: every threshold can now be redefined through `.editorconfig`, for example
